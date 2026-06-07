@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RwandAir Baggage Services Final Assessment System</title>
+    <style>
+        :root {
+            --primary: #003366; /* RwandAir Dark Blue */
+            --danger: #cc0000;
+            --success: #28a745;
+            --warning: #ffc107;
+            --border: #dee2e6;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background-color: #f4f6f9; color: #333; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 30px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 8px; }
+        
+        .header-title {
+            text-align: center;
+            margin-bottom: 20px; 
+            border-bottom: 3px solid var(--primary); 
+            padding-bottom: 15px;
+        }
+        .brand-logo { 
+            max-height: 90px; 
+            margin-bottom: 15px; 
+            object-fit: contain; 
+        }
+        .header-title h1 { 
+            color: var(--primary); 
+            font-size: 1.8em; 
+            margin: 0; 
+            border: none; 
+        }
+
+        h2, h3 { color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
+        .header-info { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .form-group { display: flex; flex-direction: column; }
+        label { font-weight: bold; margin-bottom: 5px; font-size: 0.9em; }
+        input, select { padding: 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 1em; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.85em; }
+        th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+        th { background-color: var(--primary); color: white; }
+        .critical-row { background-color: #fff3cd; }
+        .critical-icon { color: var(--danger); font-weight: bold; font-size: 1.2em; }
+        .task-col { width: 25%; }
+        .criteria-col { width: 40%; }
+        .attempt-col { width: 80px; text-align: center; }
+        .remarks-col { width: 20%; }
+        
+        /* Dropdown Styling */
+        select.grade { padding: 4px; width: 100%; text-align: center; font-weight: bold; transition: all 0.2s; }
+        select.grade option { font-weight: bold; }
+        select.grade option[value="C"] { background-color: #d4edda; color: #155724; }
+        select.grade option[value="NYC"] { background-color: #f8d7da; color: #721c24; }
+        select.grade option[value="N/A"] { background-color: #e2e3e5; color: #383d41; }
+
+        .fail-bg { background-color: #f8d7da !important; }
+        .result-box { margin-top: 30px; padding: 20px; border: 2px solid var(--border); border-radius: 8px; text-align: center; }
+        .result-competent { color: var(--success); font-weight: bold; font-size: 1.5em; }
+        .result-not-competent { color: var(--danger); font-weight: bold; font-size: 1.5em; }
+        
+        .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px; }
+        .sig-block { border: 1px solid var(--border); padding: 15px; border-radius: 5px; }
+        
+        /* Action Buttons Styling */
+        .action-bar { display: flex; gap: 15px; margin-top: 20px; flex-wrap: wrap; }
+        .btn { color: white; border: none; padding: 10px 20px; font-size: 1em; cursor: pointer; border-radius: 5px; transition: opacity 0.2s; text-align: center; }
+        .btn:hover { opacity: 0.8; }
+        .btn-primary { background-color: var(--primary); }
+        .btn-success { background-color: var(--success); }
+        .btn-warning { background-color: var(--warning); color: #333; }
+        .btn-danger { background-color: var(--danger); }
+        
+        .objective-box { background: #e9ecef; padding: 10px; border-radius: 5px; margin-bottom: 10px; font-size: 0.9em; }
+        .compliance-box { background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; padding: 15px; border-radius: 5px; margin-top: 20px; font-size: 0.9em; text-align: center; font-weight: bold; }
+        .alert { padding: 15px; background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; border-radius: 4px; margin-bottom: 20px; display: none; text-align: center; font-weight: bold; }
+        
+        @media print {
+            body { background: white; } .container { box-shadow: none; } .action-bar, .compliance-box { display: none; }
+            select { border: none; -webkit-appearance: none; appearance: none; } select option { display: none; }
+            .brand-logo { max-height: 70px; }
+            .signatures { font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-title">
+        <img src="https://z-cdn-media.chatglm.cn/files/49eef6bb-4d23-49f1-9c9f-49f3b0cfa0a0.png?auth_key=1880500444-ac3beb80bfa441f3a09b1b5d09ebe6be-0-e675b9cf75b88c56324e7d935634bb9f" alt="RwandAir Logo" class="brand-logo">
+        <h1>BAGGAGE SERVICES<br>FINAL ASSESSMENT CHECKLIST</h1>
+    </div>
+
+    <div class="alert" id="saveAlert">Progress saved successfully!</div>
+
+    <div class="header-info">
+        <div class="form-group">
+            <label>Module / Role:</label>
+            <select id="moduleSelect" onchange="loadModule()"></select>
+        </div>
+        <div class="form-group">
+            <label>Assessment Date:</label>
+            <input type="date" id="assessDate">
+        </div>
+        <div class="form-group">
+            <label>Trainee Name:</label>
+            <input type="text" id="traineeName">
+        </div>
+        <div class="form-group">
+            <label>Employee ID:</label>
+            <input type="text" id="employeeId">
+        </div>
+        <div class="form-group">
+            <label>Job Title:</label>
+            <input type="text" id="jobTitle">
+        </div>
+        <div class="form-group">
+            <label>Department:</label>
+            <input type="text" value="Baggage Services" readonly style="background:#e9ecef;">
+        </div>
+    </div>
+
+    <div class="objective-box">
+        <strong>JOB PURPOSE / TRAINING OBJECTIVE:</strong> <span id="objectiveText"></span>
+    </div>
+
+    <table id="assessmentTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th class="task-col">Key Responsibility / Task Step</th>
+                <th class="criteria-col">Observable Criteria & Competency Indicators</th>
+                <th>!</th>
+                <th class="attempt-col">Assessment</th>
+                <th class="remarks-col">Assessor Remarks (Final)</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+    <div class="result-box">
+        <div>OVERALL RESULT:</div>
+        <div id="overallResult">PENDING ASSESSMENT</div>
+        <div style="font-size: 0.9em; margin-top: 15px; color: #333; line-height: 1.5;">
+            <strong>ASSESSMENT KEY:</strong> 
+            <span style="color: #28a745; font-weight: bold;">C = Competent</span> | 
+            <span style="color: #cc0000; font-weight: bold;">NYC = Not Yet Competent</span> | 
+            <span style="font-weight: bold;">N/A = Not Applicable</span> | 
+            ! = Safety/Security-Critical (any <span style="color: #cc0000; font-weight: bold;">NYC</span> = automatic NOT YET COMPETENT)
+        </div>
+    </div>
+
+    <div class="compliance-box">
+        IMPORTANT: Competence shall be declared ONLY when the trainee achieves an error-free final assessment. The Final Assessor must NOT be the same person who conducted the prior OJT training.
+    </div>
+
+    <div class="signatures">
+        <div class="sig-block">
+            <h3>Trainee</h3>
+            <div class="form-group"><label>Name:</label><input type="text" id="traineeSigName"></div>
+            <div class="form-group"><label>Signature / Date:</label><input type="text" id="traineeSig"></div>
+        </div>
+        <div class="sig-block">
+            <h3>Final Assessor</h3>
+            <div class="form-group"><label>Name:</label><input type="text" id="assessorName"></div>
+            <div class="form-group"><label>Signature / Date:</label><input type="text" id="assessorSign"></div>
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <button class="btn btn-success" onclick="saveProgress()">Save Progress (Browser)</button>
+        <button class="btn btn-primary" onclick="exportToFile()">Export to File</button>
+        <button class="btn btn-warning" onclick="document.getElementById('importFile').click()">Import from File</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importFromFile(event)">
+        <button class="btn btn-danger" onclick="clearProgress()">Clear Form</button>
+        <button class="btn btn-primary" onclick="window.print()" style="margin-left: auto;">Print / Save as PDF</button>
+    </div>
+</div>
+
+<script>
+const modules = {
+    "BAG01": {
+        title: "BAG01 -- Manager Baggage Services",
+        objective: "To lead and manage the airline’s baggage services operations across all touchpoints – including mishandled baggage tracing, claims processing, reconciliation systems, and compliance with international standards, regulatory requirements, safety protocols, and SLAs.",
+        tasks: [
+            { task: "Ensure consistent baggage flow to aircraft", criteria: "Manages operations across arrival, transfer, and departure in compliance with company standards and SLAs.", critical: true },
+            { task: "Oversee baggage tracking systems and processes", criteria: "Monitors checked baggage screening and ensures proper utilization of the Baggage Reconciliation System (BRS).", critical: true },
+            { task: "Supervise resolution of discrepancies and claims", criteria: "Oversees mishandled baggage resolution and compensation claims promptly and professionally.", critical: false },
+            { task: "Monitor BRS and World Tracer performance", criteria: "Takes corrective actions based on real-time data to reduce mishandled baggage and delays.", critical: false },
+            { task: "Track and analyse KPIs and SLA adherence", criteria: "Uses operational dashboards and audit tools to track mishandling rates and presents reports to senior management.", critical: false },
+            { task: "Ensure compliance with GOM and safety systems", criteria: "Ensures operations comply with RwandAir’s Ground Operations Manual, safety management systems, and hub procedures.", critical: true },
+            { task: "Investigate safety occurrences and hazards", criteria: "Analyzes root causes of reported hazards and safety occurrences and implements appropriate corrective actions.", critical: true },
+            { task: "Lead and develop baggage services teams", criteria: "Manages coordinators, supervisors, agents, and reconciliation teams; maintains shift rosters and manpower planning.", critical: false }
+        ]
+    },
+    "BAG02": {
+        title: "BAG02 -- Baggage Services & World Tracer Coordinator",
+        objective: "To coordinate baggage tracing, recovery, and service delivery processes using World Tracer and other baggage systems, ensuring prompt and effective resolution of mishandled baggage cases.",
+        tasks: [
+            { task: "Oversee day-to-day baggage handling operations", criteria: "Ensures accuracy in reconciliation for both originating and transiting baggage across the network.", critical: true },
+            { task: "Monitor quality of tracing files", criteria: "Checks RL (Reason for Loss), CS (Costs), and FS (Fault Station) elements from all outstations for accuracy.", critical: false },
+            { task: "Use World Tracer to track and trace baggage", criteria: "Updates the status of missing or mishandled baggage accurately and promptly in the system.", critical: true },
+            { task: "Ensure baggage reconciliation at 4 scanning points", criteria: "Verifies compliance with baggage tracking requirements at key scanning points across the journey.", critical: true },
+            { task: "Coordinate compensation procedures", criteria: "Processes compensation per internal policies and passenger rights; escalates high-value cases to management.", critical: false },
+            { task: "Act as primary contact for interline partners", criteria: "Coordinates baggage tracing and resolution effectively with interline and code-share partners.", critical: false },
+            { task: "Prepare performance reports", criteria: "Generates weekly/monthly reports on AHLs, DPRs, FWDs, OHDs, FLZ and distributes them network-wide.", critical: false },
+            { task: "Report safety and security hazards", criteria: "Immediately reports security threats and safety hazards identified during daily operations.", critical: true }
+        ]
+    },
+    "BAG03": {
+        title: "BAG03 -- Baggage Services Supervisor",
+        objective: "To supervise day-to-day baggage services operations, ensuring timely, efficient, and secure delivery of checked baggage, supporting mishandled baggage tracing and leading frontline teams.",
+        tasks: [
+            { task: "Supervise LDDP (Lost, Delayed, Damaged, Pilfered) processes", criteria: "Coordinates and oversees all front-line mishandled baggage processes efficiently.", critical: false },
+            { task: "Manage baggage claims via World Tracer", criteria: "Ensures accurate creation and management of baggage claims through World Tracer and internal systems.", critical: false },
+            { task: "Liaise with affected passengers", criteria: "Provides updates, compensations, and manages expectations professionally via phone, email, and in-person.", critical: false },
+            { task: "Trace and coordinate return of bags", criteria: "Actively uses World Tracer and baggage message systems to coordinate the return of mishandled bags.", critical: false },
+            { task: "Manage team of baggage services personnel", criteria: "Provides guidance, support, clear direction, and fosters a positive, productive team environment.", critical: false },
+            { task: "Ensure adherence to baggage resolutions and SLAs", criteria: "Monitors operations to ensure strict compliance with baggage handling resolutions and service level agreements.", critical: true },
+            { task: "Maintain integrity of World Tracer entries", criteria: "Validates baggage tags, passenger details, and flight data before AHL/DPR creation; ensures timely updates.", critical: true },
+            { task: "Report safety and security hazards", criteria: "Immediately reports security threats and safety hazards identified during daily operations.", critical: true }
+        ]
+    },
+    "BAG04": {
+        title: "BAG04 -- Baggage Services Agent",
+        objective: "To provide frontline support in handling baggage-related services, assisting passengers with delayed, damaged, or missing baggage, ensuring timely reporting and tracing in line with airline procedures.",
+        tasks: [
+            { task: "Create AHL, DPR, OHD, and FWD files", criteria: "Accurately creates files for delayed baggage claims, unclaimed baggage, and rushed baggage messages.", critical: true },
+            { task: "Use baggage tracking systems (WT, BRS, Amadeus)", criteria: "Monitors baggage status and location effectively using SITA World Tracer, BRS, and Amadeus CM.", critical: false },
+            { task: "Update World Tracer and manage tracing", criteria: "Updates system daily and manages tracing processes using FF, SI, and FI elements.", critical: false },
+            { task: "Ensure quality of tracing files", criteria: "Enters correct entries for RL (Reason for Loss), CS (Costs), FS (Fault Station), and MSF data.", critical: false },
+            { task: "Communicate with stations and passengers", criteria: "Provides timely updates to Station Managers, GHAs, and passengers to enhance tracing effectiveness.", critical: false },
+            { task: "Organize baggage storage area", criteria: "Sorts bags by airline, flight, or destination efficiently; records all entries and exits of baggage.", critical: false },
+            { task: "Assist passengers at baggage claim", criteria: "Responds to inquiries and provides updates or resolutions through all available communication channels.", critical: false },
+            { task: "Report safety and security hazards", criteria: "Immediately reports security threats and safety hazards identified during daily operations.", critical: true }
+        ]
+    },
+    "BAG05": {
+        title: "BAG05 -- Central Baggage Tracing Agent",
+        objective: "To centrally manage and resolve all mishandled baggage incidents reported across the network, ensuring accurate tracking, effective coordination, and timely communication from the hub.",
+        tasks: [
+            { task: "Monitor and manage baggage irregularities", criteria: "Uses World Tracer and BRS to ensure all files across all stations are updated, accurate, and followed through.", critical: true },
+            { task: "Conduct proactive secondary tracing", criteria: "Initiates detailed tracing, verifies prior actions, coordinates with last known locations, and escalates appropriately.", critical: false },
+            { task: "Reopen or update dormant files", criteria: "Reviews routing logs, baggage tag history, and system movement records to update or reclassify cases (e.g., AHL to OHD).", critical: false },
+            { task: "Coordinate with hub teams to intercept bags", criteria: "Collaborates with terminal, arrival, transfer, warehouse, and ramp teams to recover or match flagged bags.", critical: false },
+            { task: "Communicate with global outstations and GHAs", criteria: "Verifies tracing activities, requests baggage info, and ensures action on pending recovery steps.", critical: false },
+            { task: "Initiate compensation and proration data", criteria: "Assists in documenting proration data for interline billing and cost recovery accurately.", critical: false },
+            { task: "Produce daily and weekly tracing reports", criteria: "Generates reports covering tracing performance, backlog trends, unresolved volumes, and recovery stats.", critical: false },
+            { task: "Report safety and security hazards", criteria: "Immediately reports security threats and safety hazards identified during daily operations.", critical: true }
+        ]
+    },
+    "BAG06": {
+        title: "BAG06 -- Baggage Reconciliation Supervisor",
+        objective: "To oversee the baggage reconciliation process ensuring accurate tracking, matching, and loading of all checked baggage in compliance with safety, security, and regulatory standards.",
+        tasks: [
+            { task: "Coordinate daily reconciliation activities", criteria: "Oversees operations at different locations including arrival, departure, and transfer areas.", critical: true },
+            { task: "Verify baggage alignment with manifests", criteria: "Confirms that all baggage loaded or offloaded aligns with the passenger manifest and load instructions.", critical: true },
+            { task: "Utilize BRS to detect mismatches", criteria: "Works with the system to proactively detect mismatched or untagged baggage.", critical: false },
+            { task: "Flag discrepancies and conduct audits", criteria: "Reports discrepancies for corrective action and audits records for completeness, accuracy, and traceability.", critical: true },
+            { task: "Analyse performance and generate reports", criteria: "Produces weekly/monthly reports on tracing performance, lost baggage trends, and SLA adherence.", critical: false },
+            { task: "Ensure baggage tracking and security compliance", criteria: "Promotes adherence to airline security protocols, including screening, reconciliation, and data protection.", critical: true },
+            { task: "Activate baggage disruption protocols", criteria: "Implements irregular operations protocols (e.g., mass cancellations) and ensures swift handling of affected baggage.", critical: true },
+            { task: "Report safety and security hazards", criteria: "Immediately reports security threats and safety hazards identified during daily operations.", critical: true }
+        ]
+    },
+    "BAG07": {
+        title: "BAG07 -- Baggage Reconciliation Team Leader",
+        objective: "To lead and supervise the baggage reconciliation team in ensuring accurate tracking, matching, and loading of baggage in compliance with aviation safety and security regulations.",
+        tasks: [
+            { task: "Match checked baggage to passenger lists", criteria: "Ensures accurate tracking using BRS by matching bags with flight manifests and destination information.", critical: true },
+            { task: "Supervise staff at sensitive spots", criteria: "Oversees staff at makeup area, aircraft, warehouse, and arrivals; implements verification procedures.", critical: true },
+            { task: "Conduct quality control checks", criteria: "Checks BRS processes to identify discrepancies promptly; ensures barcode readers are charged and ready.", critical: false },
+            { task: "Utilize BRS, Amadeus, and scanning tools", criteria: "Operates technology tools effectively for tracking and matching baggage tags with passenger information.", critical: false },
+            { task: "Communicate with ramp and check-in teams", criteria: "Collaborates effectively with ground ops, check-in, and Lost & Found to ensure seamless coordination.", critical: false },
+            { task: "Generate reconciliation performance reports", criteria: "Provides timely and daily reports highlighting discrepancies to supervisors and management.", critical: false },
+            { task: "Respond to emergency situations", criteria: "Follows established safety procedures for managing baggage during unforeseen events or disruptions.", critical: true },
+            { task: "Maintain accurate records of irregularities", criteria: "Documents any irregularities, exceptions, or resolutions in the reconciliation process thoroughly.", critical: false }
+        ]
+    },
+    "BAG08": {
+        title: "BAG08 -- Baggage Reconciliation System Controller",
+        objective: "To operate and monitor the BRS to ensure that all checked baggage is accurately matched to boarded passengers in compliance with aviation security and safety regulations.",
+        tasks: [
+            { task: "Monitor BRS software for tracking", criteria: "Tracks baggage throughout required scanning points within the airport, ensuring real-time visibility and accuracy.", critical: true },
+            { task: "Identify and resolve system errors", criteria: "Resolves any BRS system issues promptly to prevent baggage delays or mishandling incidents.", critical: true },
+            { task: "Monitor baggage movements and data input", criteria: "Identifies discrepancies, ensures accurate input of baggage data, and maintains up-to-date records.", critical: false },
+            { task: "Coordinate for efficient baggage transfer", criteria: "Works with ramp/handling teams to ensure efficient transfer, particularly for tight connections and interline flights.", critical: false },
+            { task: "Ensure aviation security compliance", criteria: "Ensures processes comply with regulations; immediately reports any security breaches or irregularities.", critical: true },
+            { task: "Conduct regular audits and checks", criteria: "Verifies the integrity of baggage tracking and reconciliation processes through regular audits.", critical: false },
+            { task: "Prepare BRS reports for outstations", criteria: "Sends prompt reports on loaded/not loaded baggage and responds to station managers’ inquiries accurately.", critical: false },
+            { task: "Report safety and security hazards", criteria: "Immediately reports security threats and safety hazards identified during daily operations.", critical: true }
+        ]
+    },
+    "BAG09": {
+        title: "BAG09 -- Baggage Equipment Operator",
+        objective: "To operate equipment used in the transfer of passenger baggage between warehouse or sorting area and the aircraft, ensuring timely and accurate delivery using specialized GSE.",
+        tasks: [
+            { task: "Operate baggage handling equipment", criteria: "Safely operates specialized GSE to transport baggage on carts or containers to/from the aircraft.", critical: true },
+            { task: "Ensure safe loading and unloading", criteria: "Loads and unloads baggage onto and from the equipment safely and efficiently.", critical: true },
+            { task: "Perform routine equipment checks", criteria: "Conducts routine checks and maintenance on equipment to ensure it is in good working condition.", critical: true },
+            { task: "Sort and transfer baggage to correct aircraft", criteria: "Transfers baggage according to flight details, ensuring it reaches the correct destination.", critical: false },
+            { task: "Handle baggage carefully to prevent damage", criteria: "Transports baggage securely, preventing damage during movement.", critical: false },
+            { task: "Follow airport and airline security regulations", criteria: "Adheres strictly to security procedures while handling baggage; conducts security checks as required.", critical: true },
+            { task: "Ensure compliance with H&S regulations", criteria: "Complies with health and safety regulations in all baggage handling operations.", critical: true },
+            { task: "Report safety and security hazards", criteria: "Immediately reports security threats and safety hazards identified during daily operations.", critical: true }
+        ]
+    },
+    "BAG10": {
+        title: "BAG10 -- Baggage Handler",
+        objective: "To ensure the accurate scanning of passenger baggage using the BRS devices for effective baggage tracking, handling, and reconciliation.",
+        tasks: [
+            { task: "Operate BRS software and hardware", criteria: "Ensures accurate input and monitoring of baggage data using BRS devices.", critical: true },
+            { task: "Update system with flight and baggage data", criteria: "Regularly updates the system with flight information, baggage counts, and other relevant data.", critical: false },
+            { task: "Monitor BRS for correct tagging and tracking", criteria: "Ensures all checked-in baggage is correctly tagged, tracked, and loaded onto appropriate flights.", critical: true },
+            { task: "Reconcile discrepancies in records", criteria: "Ensures no unaccounted bags are loaded onto aircraft by resolving discrepancies between passenger and baggage records.", critical: true },
+            { task: "Provide real-time updates to team", criteria: "Reports baggage handling status and any discrepancies to Team Leaders, Controllers, and Supervisors.", critical: false },
+            { task: "Unload, load, and sort baggage", criteria: "Loads/unloads carts or containers in the warehouse/sorting area; sorts baggage based on connecting flight details.", critical: false },
+            { task: "Maintain accurate records of transfers", criteria: "Keeps records of mishandled baggage (delays, damages, losses) and participates in investigations if required.", critical: false },
+            { task: "Report safety and security hazards", criteria: "Immediately reports security threats and safety hazards identified during daily operations.", critical: true }
+        ]
+    }
+};
+
+    // --- SYSTEM LOGIC ---
+    window.onload = function() {
+        const select = document.getElementById('moduleSelect');
+        const sortedKeys = Object.keys(modules).sort();
+        for (const key of sortedKeys) {
+            const opt = document.createElement('option');
+            opt.value = key;
+            opt.innerHTML = modules[key].title;
+            select.appendChild(opt);
+        }
+        loadProgress(); // Load saved data on startup
+    };
+
+    function loadModule() {
+        const moduleId = document.getElementById('moduleSelect').value;
+        const data = modules[moduleId];
+        
+        document.getElementById('objectiveText').innerText = data.objective;
+        document.getElementById('jobTitle').value = data.title.split(' -- ')[1];
+        
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = ''; 
+
+        data.tasks.forEach((task, index) => {
+            const tr = document.createElement('tr');
+            if(task.critical) tr.className = 'critical-row';
+
+            tr.innerHTML = `
+                <td style="text-align:center;">${index + 1}</td>
+                <td>${task.task}</td>
+                <td>${task.criteria}</td>
+                <td style="text-align:center;" class="critical-icon">${task.critical ? '!' : ''}</td>
+                <td class="attempt-col">
+                    <select class="grade" id="att_${index}" onchange="evaluateResult()">
+                        <option value="">-</option>
+                        <option value="C">C</option>
+                        <option value="NYC">NYC</option>
+                        <option value="N/A">N/A</option>
+                    </select>
+                </td>
+                <td><input type="text" style="width:100%; border:none; outline:none;" placeholder="Assessor Remarks" id="rem_${index}"></td>
+            `;
+            tbody.appendChild(tr);
+        });
+        evaluateResult(); 
+    }
+
+    function updateDropdownStyles() {
+        const selects = document.querySelectorAll('select.grade');
+        selects.forEach(sel => {
+            const val = sel.value;
+            if (val === 'C') { sel.style.backgroundColor = '#d4edda'; sel.style.color = '#155724'; } 
+            else if (val === 'NYC') { sel.style.backgroundColor = '#f8d7da'; sel.style.color = '#721c24'; } 
+            else if (val === 'N/A') { sel.style.backgroundColor = '#e2e3e5'; sel.style.color = '#383d41'; } 
+            else { sel.style.backgroundColor = '#ffffff'; sel.style.color = '#333333'; }
+        });
+    }
+
+    function evaluateResult() {
+        const moduleId = document.getElementById('moduleSelect').value;
+        const data = modules[moduleId];
+        let resultDiv = document.getElementById('overallResult');
+        
+        let isCompetent = true;
+        let assessmentComplete = true;
+
+        data.tasks.forEach((task, index) => {
+            const att = document.getElementById(`att_${index}`);
+            const attVal = att.value;
+            att.parentElement.classList.remove('fail-bg');
+
+            if(attVal === '') { assessmentComplete = false; } 
+            else if (attVal === 'NYC') { isCompetent = false; att.parentElement.classList.add('fail-bg'); }
+        });
+
+        if(!assessmentComplete) { resultDiv.innerText = "PENDING ASSESSMENT"; resultDiv.className = ""; } 
+        else if(isCompetent) { resultDiv.innerText = "COMPETENT"; resultDiv.className = "result-competent"; } 
+        else { resultDiv.innerText = "NOT YET COMPETENT"; resultDiv.className = "result-not-competent"; }
+
+        updateDropdownStyles();
+    }
+
+    // --- SAVE / LOAD LOGIC ---
+    function getFormData() {
+        const moduleId = document.getElementById('moduleSelect').value;
+        const data = modules[moduleId];
+        let taskData = [];
+        
+        data.tasks.forEach((task, index) => {
+            taskData.push({
+                grade: document.getElementById(`att_${index}`).value,
+                remarks: document.getElementById(`rem_${index}`).value
+            });
+        });
+
+        return {
+            moduleSelect: moduleId,
+            assessDate: document.getElementById('assessDate').value,
+            traineeName: document.getElementById('traineeName').value,
+            employeeId: document.getElementById('employeeId').value,
+            traineeSigName: document.getElementById('traineeSigName').value,
+            traineeSig: document.getElementById('traineeSig').value,
+            assessorName: document.getElementById('assessorName').value,
+            assessorSign: document.getElementById('assessorSign').value,
+            tasks: taskData
+        };
+    }
+
+    function setFormData(formData) {
+        // Set module first to generate the table
+        document.getElementById('moduleSelect').value = formData.moduleSelect;
+        loadModule(); 
+
+        // Set header data
+        document.getElementById('assessDate').value = formData.assessDate || '';
+        document.getElementById('traineeName').value = formData.traineeName || '';
+        document.getElementById('employeeId').value = formData.employeeId || '';
+        document.getElementById('traineeSigName').value = formData.traineeSigName || '';
+        document.getElementById('traineeSig').value = formData.traineeSig || '';
+        document.getElementById('assessorName').value = formData.assessorName || '';
+        document.getElementById('assessorSign').value = formData.assessorSign || '';
+
+        // Set table data
+        if (formData.tasks) {
+            formData.tasks.forEach((task, index) => {
+                const gradeEl = document.getElementById(`att_${index}`);
+                const remEl = document.getElementById(`rem_${index}`);
+                if(gradeEl) gradeEl.value = task.grade;
+                if(remEl) remEl.value = task.remarks;
+            });
+        }
+        evaluateResult();
+    }
+
+    function saveProgress() {
+        const formData = getFormData();
+        localStorage.setItem('rwandAirBaggageAssessment', JSON.stringify(formData));
+        
+        const alertBox = document.getElementById('saveAlert');
+        alertBox.style.display = 'block';
+        setTimeout(() => { alertBox.style.display = 'none'; }, 2000);
+    }
+
+    function loadProgress() {
+        const savedData = localStorage.getItem('rwandAirBaggageAssessment');
+        if (savedData) {
+            try {
+                const formData = JSON.parse(savedData);
+                setFormData(formData);
+            } catch(e) { console.error("Could not load saved data"); }
+        } else {
+            loadModule(); // Load default empty module if no save exists
+        }
+    }
+
+    function clearProgress() {
+        if(confirm("Are you sure you want to clear all data from this form? This cannot be undone.")) {
+            localStorage.removeItem('rwandAirBaggageAssessment');
+            document.getElementById('assessDate').value = '';
+            document.getElementById('traineeName').value = '';
+            document.getElementById('employeeId').value = '';
+            document.getElementById('traineeSigName').value = '';
+            document.getElementById('traineeSig').value = '';
+            document.getElementById('assessorName').value = '';
+            document.getElementById('assessorSign').value = '';
+            
+            document.getElementById('moduleSelect').value = "BAG01"; // Reset to first module
+            loadModule();
+        }
+    }
+
+    function exportToFile() {
+        const formData = getFormData();
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(formData));
+        const dlAnchorElem = document.createElement('a');
+        
+        const traineeName = formData.traineeName.replace(/\s+/g, '_') || 'Unknown';
+        const dateStr = formData.assessDate || 'No_Date';
+        
+        dlAnchorElem.setAttribute("href",     dataStr     );
+        dlAnchorElem.setAttribute("download", `Assessment_${formData.moduleSelect}_${traineeName}_${dateStr}.json`);
+        dlAnchorElem.click();
+    }
+
+    function importFromFile(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const formData = JSON.parse(e.target.result);
+                    setFormData(formData);
+                    alert("Assessment imported successfully!");
+                } catch(err) {
+                    alert("Error reading file. Make sure it is a valid exported assessment file.");
+                }
+            };
+            reader.readAsText(file);
+        }
+        // Reset file input so the same file can be imported again if needed
+        event.target.value = '';
+    }
+</script>
+
+</body>
+</html>
